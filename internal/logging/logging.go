@@ -21,7 +21,7 @@ func Open(dir string) (*Logger, error) {
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		return nil, err
 	}
-	f, err := os.OpenFile(filepath.Join(dir, "my-vm.log"), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0600)
+	f, err := os.OpenFile(filepath.Join(dir, "my-vm.log"), os.O_CREATE|os.O_RDWR, 0600)
 	if err != nil {
 		return nil, err
 	}
@@ -29,7 +29,7 @@ func Open(dir string) (*Logger, error) {
 	go func() {
 		defer close(l.done)
 		defer f.Close()
-		l.drain(f)
+		l.drain(&boundedLog{file: f, limit: 4 << 20})
 		if err := f.Sync(); err != nil {
 			fmt.Fprintln(os.Stderr, "日志同步失败:", err)
 		}
