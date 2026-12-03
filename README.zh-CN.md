@@ -4,6 +4,8 @@
 
 <img src="assets/my-vm.png" alt="My VM 图标" width="72">
 
+[![已被 Awesome MyGo 收录](https://awesomemygo.dev/badge.svg)](https://awesomemygo.dev/apps/my-vm)
+
 基于 **Windows Hyper-V Host Compute Service（HCS）** 的原生虚拟机管理器，在同一应用中管理 Windows 和 Linux 客户机，提供硬件虚拟化、完整状态快照和 Linux 桌面增强。
 
 ## 项目优势

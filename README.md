@@ -4,6 +4,8 @@
 
 <img src="assets/my-vm.png" alt="My VM icon" width="72">
 
+[![Listed on Awesome MyGo](https://awesomemygo.dev/badge.svg)](https://awesomemygo.dev/apps/my-vm)
+
 A native Windows virtual machine manager for Windows and Linux guests, built on **Hyper-V Host Compute Service (HCS)**. Hardware virtualization, full-state snapshots, and integrated Linux desktops in one application.
 
 ## Why My VM?
