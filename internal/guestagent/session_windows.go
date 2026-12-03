@@ -109,14 +109,6 @@ func acquire(ctx context.Context, cancel context.CancelFunc) (func(), bool, erro
 func Stop(target string) (bool, error) { return stop(target, 18389) }
 
 func stop(target string, port uint16) (bool, error) {
-	resolved, err := filepath.EvalSymlinks(target)
-	if os.IsNotExist(err) {
-		return false, nil
-	}
-	if err != nil {
-		return false, err
-	}
-	target = resolved
 	processes, err := matchingProcesses(target, port)
 	if err != nil {
 		return false, err
@@ -178,6 +170,17 @@ func stop(target string, port uint16) (bool, error) {
 }
 
 func matchingProcesses(target string, port uint16) ([]windows.Handle, error) {
+	absolute, err := filepath.Abs(target)
+	if err != nil {
+		return nil, err
+	}
+	target, err = filepath.EvalSymlinks(absolute)
+	if os.IsNotExist(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
 	owners, err := listenerOwners(port)
 	if err != nil {
 		return nil, err
@@ -216,7 +219,12 @@ func matchingProcesses(target string, port uint16) ([]windows.Handle, error) {
 		var path [32768]uint16
 		size := uint32(len(path))
 		e = windows.QueryFullProcessImageName(process, 0, &path[0], &size)
-		if e != nil || !strings.EqualFold(windows.UTF16ToString(path[:size]), target) {
+		if e != nil {
+			windows.CloseHandle(process)
+			continue
+		}
+		imagePath, e := filepath.EvalSymlinks(windows.UTF16ToString(path[:size]))
+		if e != nil || imagePath != target {
 			windows.CloseHandle(process)
 			continue
 		}
