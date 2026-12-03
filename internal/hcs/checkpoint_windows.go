@@ -253,5 +253,8 @@ func DiskParent(path string) (string, error) {
 	if code != 0 {
 		return "", windows.Errno(code)
 	}
+	if parent.Resolved == 0 {
+		return "", fmt.Errorf("无法解析差分磁盘的父盘: %s", path)
+	}
 	return filepath.Clean(windows.UTF16ToString(parent.Path[:])), nil
 }

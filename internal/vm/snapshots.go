@@ -7,7 +7,6 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
-	"strings"
 	"time"
 
 	"my-vm/internal/checkpoint"
@@ -119,7 +118,7 @@ func (m *Manager) loadStorage(machine Machine, restoring bool) (*checkpoint.Stor
 			if parent == "" {
 				storage.Pending = nil
 				storage.Retire(append(pending.Entry.StateFiles(), pending.Child)...)
-			} else if strings.EqualFold(filepath.Clean(parent), filepath.Clean(storage.Path(pending.Entry.Disk))) {
+			} else if SameMediaFile(parent, storage.Path(pending.Entry.Disk)) {
 				if err = storage.CheckFiles(pending.Entry.StateFiles()...); err != nil {
 					return nil, err
 				}
